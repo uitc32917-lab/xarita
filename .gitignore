@@ -14,11 +14,4 @@ build/
 
 # Cache
 .cache/
-.netlify/
-git --version
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/uitc32917-lab/xarita.git
-git push -u origin main
+.netlify
