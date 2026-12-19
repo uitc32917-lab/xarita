@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xorita — Dunyo Xaritasi</title>
+   <link
+     rel="stylesheet"
+     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     crossorigin=""
+   />
+   <link
+     rel="stylesheet"
+     href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+   />
+   <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🌍</span>
+        <div>
+          <div class="title">Xorita</div>
+          <div class="subtitle">Butun dunyo xaritasi</div>
+        </div>
+      </div>
+
+      <form id="searchForm" class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Shahar yoki davlatni qidiring (masalan: Toshkent)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Qidirish</button>
+      </form>
+
+      <div class="controls">
+        <select id="layerSelect" class="select-input" title="Xarita ko'rinishi">
+          <option value="street">🗺 Oddiy xarita</option>
+          <option value="satellite">🛰 Sun'iy yo'ldosh</option>
+          <option value="dark">🌙 Tungi rejim</option>
+        </select>
+        <button id="clearPinsBtn" class="btn" title="Belgilarni tozalash">📍 Tozalash</button>
+      </div>
+    </header>
+
+     <div class="quick-bar">
+       <span class="quick-label">🇺🇿 Oʻzbekiston viloyatlari:</span>
+       <button class="chip" data-lat="41.2995" data-lng="69.2401" data-name="Toshkent sh.">Toshkent sh.</button>
+       <button class="chip" data-lat="41.3100" data-lng="69.1750" data-name="Toshkent vil.">Toshkent vil.</button>
+       <button class="chip" data-lat="39.6542" data-lng="66.9597" data-name="Samarqand">Samarqand</button>
+       <button class="chip" data-lat="40.7648" data-lng="72.3522" data-name="Andijon">Andijon</button>
+       <button class="chip" data-lat="40.1680" data-lng="65.3842" data-name="Buxoro">Buxoro</button>
+       <button class="chip" data-lat="40.4848" data-lng="67.8012" data-name="Jizzax">Jizzax</button>
+       <button class="chip" data-lat="39.4347" data-lng="64.6853" data-name="Qorovulbozor">Qorovulbozor</button>
+        <button class="chip" data-lat="41.0037" data-lng="65.3794" data-name="Namangan">Namangan</button>
+        <button class="chip" data-lat="41.0537" data-lng="71.4722" data-name="Naryn">Naryn</button>
+        <button class="chip" data-lat="40.1077" data-lng="67.6797" data-name="Sirdarya">Sirdarya</button>
+       <button class="chip" data-lat="41.4475" data-lng="70.9822" data-name="Farg'ona">Farg'ona</button>
+       <button class="chip" data-lat="41.3775" data-lng="71.7833" data-name="Oʻsh">Oʻsh</button>
+       <button class="chip" data-lat="42.2808" data-lng="69.5969" data-name="Qoqon">Qoqon</button>
+       <button class="chip" data-lat="37.1601" data-lng="67.5969" data-name="Surxondarya">Surxondarya</button>
+       <span class="quick-label" style="margin-left: 8px;">🏙️ Asosiy shaharlar:</span>
+       <button class="chip" data-lat="39.6542" data-lng="66.9597" data-name="Samarqand sh.">Samarqand sh.</button>
+       <button class="chip" data-lat="40.7648" data-lng="72.3522" data-name="Andijon sh.">Andijon sh.</button>
+       <button class="chip" data-lat="40.1680" data-lng="65.3842" data-name="Buxoro sh.">Buxoro sh.</button>
+       <button class="chip" data-lat="37.1601" data-lng="67.5969" data-name="Termiz sh.">Termiz sh.</button>
+        <button class="chip" data-lat="41.4475" data-lng="70.9822" data-name="Farg'ona sh.">Farg'ona sh.</button>
+        <button class="chip" data-lat="41.0037" data-lng="65.3794" data-name="Namangan sh.">Namangan sh.</button>
+        <span class="quick-label" style="margin-left: 8px;">🌍 Qo'shni davlatlar:</span>
+       <button class="chip" data-lat="55.7558" data-lng="37.6173" data-name="Moskva">Moskva</button>
+       <button class="chip" data-lat="39.9334" data-lng="32.8597" data-name="Ankara">Ankara</button>
+       <button class="chip" data-lat="32.6539" data-lng="51.1694" data-name="Tehron">Tehron</button>
+       <button class="chip" data-lat="51.5074" data-lng="-0.1278" data-name="London">London</button>
+     </div>
+
+      <div class="weather-panel" id="weatherPanel" style="display: none;"></div>
+
+      <div class="route-panel" id="routePanel" style="display: none;">
+       <div class="route-header">
+         <span id="routeTitle">Yo'nalish</span>
+         <button id="closeRoute" class="close-btn">✕</button>
+       </div>
+       <div class="route-buttons">
+         <button class="route-btn" data-mode="foot" title="Piyoda">🚶 Piyoda</button>
+         <button class="route-btn" data-mode="car" title="Mashina">🚗 Mashina</button>
+         <button class="route-btn" data-mode="flight" title="Samolyot">✈️ Samolyot</button>
+       </div>
+       <div class="route-info" id="routeInfo"></div>
+     </div>
+
+     <main class="map-wrap">
+       <div id="map"></div>
+     </main>
+
+    <footer class="statusbar">
+      <span id="statusInfo">Xaritaga bosing — belgi qo'yish uchun</span>
+      <span id="statusCoords">Kenglik: 41.30, Uzunlik: 69.24</span>
+      <span id="statusZoom">Zoom: 3</span>
+    </footer>
+  </div>
+
+   <script
+     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     crossorigin=""
+   ></script>
+   <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.umd.js"></script>
+   <script src="app.js"></script>
+</body>
+</html>
